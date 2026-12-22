@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>译技 SkillText · 游戏技能描述模板化翻译助手</title>
+  <meta name="description" content="译技 SkillText：面向游戏本地化译者的技能与状态描述模板化翻译助手。输入英文技能描述，按中文游戏表达习惯生成译文草稿，并给出槽位与语序调整说明。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23131c30'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-family='serif' font-weight='700' fill='%23ffffff'%3E%E8%AF%91%3C/text%3E%3Ccircle cx='50' cy='15' r='5' fill='%23f05a28'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#workbench" aria-label="译技 SkillText 首页">
+        <span class="brand-mark" aria-hidden="true">译</span>
+        <span class="brand-text">
+          <strong>译技 <em>SkillText</em></strong>
+          <small>游戏技能描述模板化翻译助手</small>
+        </span>
+      </a>
+      <nav class="main-nav" id="mainNav" aria-label="主导航">
+        <button class="nav-link active" type="button" data-page="workbench">翻译工作台</button>
+        <button class="nav-link" type="button" data-page="templates">模板库</button>
+        <button class="nav-link" type="button" data-page="glossary">词汇表</button>
+        <button class="nav-link" type="button" data-page="about">关于项目</button>
+      </nav>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="展开导航" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <!-- ================= 工作台 ================= -->
+    <section class="page" id="page-workbench" data-page="workbench">
+      <div class="container">
+        <div class="hero-panel">
+          <div class="hero-copy">
+            <p class="eyebrow">SKILLTEXT · 计算机辅助翻译课程项目</p>
+            <h1>把英文技能描述，<br>译成中文玩家<span class="mark">习惯的写法</span>。</h1>
+            <p class="hero-sub">游戏技能与状态描述高度模板化：英文“结果前置”，中文“对象 / 范围在前”。译技用<strong>句式模板 + 术语词库 + 槽位抽取</strong>生成可用的中文初译，并把每一次语序调整、术语取舍的理由讲清楚。</p>
+            <div class="pipeline" aria-label="翻译流程">
+              <span>输入英文</span><i>→</i><span>识别触发与事件</span><i>→</i><span>抽取槽位</span><i>→</i><span>中文语序重组</span><i>→</i><span>译文草稿 + 说明</span>
+            </div>
+            <div class="hero-facts">
+              <span><b id="factTemplates">13</b> 类句式模板</span>
+              <span><b id="factTerms">80</b> 条固定译名</span>
+              <span><b id="factExamples">18</b> 条内置示例</span>
+              <span><b>0</b> 外部依赖</span>
+            </div>
+          </div>
+          <div class="hero-card" aria-hidden="true">
+            <div class="mini-tip">
+              <div class="mini-tip-head"><span class="skill-dot"></span><span>技能示例</span><span class="mini-badge">T01 · T03</span></div>
+              <p class="mini-en">Deals <b>150</b> magic damage to the target and stuns it for <b>1.5</b> seconds.</p>
+              <div class="mini-arrow"><span></span>识别句式 · 抽取槽位 · 重组语序</div>
+              <p class="mini-zh">对目标造成<span>150点魔法伤害</span>，并使其<span>眩晕1.5秒</span>。</p>
+              <div class="mini-tags"><span>数值补“点”</span><span>it → 其</span><span>结果后置改前置</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="workspace">
+          <section class="panel input-panel">
+            <div class="panel-head">
+              <div>
+                <h2>输入技能描述</h2>
+                <p>每行一条英文技能 / 状态描述，输入时自动翻译；也可以一次粘贴整批技能表。</p>
+              </div>
+              <div class="panel-actions">
+                <button class="btn btn-ghost btn-sm" id="btnLoadExamples" type="button">载入全部示例</button>
+                <button class="btn btn-ghost btn-sm" id="btnClear" type="button">清空</button>
+              </div>
+            </div>
+            <textarea id="sourceInput" class="source-input" spellcheck="false" aria-label="英文技能描述输入" placeholder="Deals 150 magic damage to the target and stuns it for 1.5 seconds."></textarea>
+            <div class="input-foot">
+              <span class="input-meta" id="inputMeta">0 条 · 0 字符</span>
+              <div class="input-foot-right">
+                <label class="switch" for="autoTranslate">
+                  <input type="checkbox" id="autoTranslate" checked>
+                  <span class="switch-track" aria-hidden="true"></span>
+                  <span>输入时自动翻译</span>
+                </label>
+                <button class="btn btn-primary" id="btnTranslate" type="button">翻译成中文 <span aria-hidden="true">→</span></button>
+              </div>
+            </div>
+          </section>
+
+          <section class="results-section" aria-live="polite">
+            <div class="results-head">
+              <div>
+                <h2>翻译结果</h2>
+                <p class="results-sub" id="resultsSub">译文草稿可以直接修改，复制与导出会使用你修改后的版本。</p>
+              </div>
+              <div class="results-actions">
+                <button class="btn btn-ghost btn-sm" id="btnCopyAll" type="button">复制全部译文</button>
+                <button class="btn btn-ghost btn-sm" id="btnExportCsv" type="button">导出 CSV</button>
+              </div>
+            </div>
+            <div class="stats-strip" id="statsStrip"></div>
+            <div class="results-list" id="resultsList"></div>
+            <div class="empty-state" id="resultsEmpty" hidden>还没有内容。在上方粘贴英文技能描述，或点“载入全部示例”看看效果。</div>
+          </section>
+
+          <section class="tip-panel">
+            <h3>怎么用这份草稿？</h3>
+            <div class="tip-grid">
+              <div><b>① 先看覆盖度</b><p>“完全匹配”表示整句落在模板内；“部分匹配”会列出没吃透的英文片段，需要人工补译或改写句式。</p></div>
+              <div><b>② 再核对术语</b><p>草稿使用统一术语（如 stun → 眩晕、attack damage → 攻击力），全部约定都在「词汇表」里。</p></div>
+              <div><b>③ 最后改到像中文</b><p>每句都附“语序与术语说明”，讲清为什么这样重组；改完直接复制，或导出双语 CSV 留档。</p></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 模板库 ================= -->
+    <section class="page" id="page-templates" data-page="templates" hidden>
+      <div class="container">
+        <div class="page-head">
+          <p class="eyebrow">TEMPLATE LIBRARY</p>
+          <h1>句式模板库</h1>
+          <p class="page-sub">引擎覆盖的 13 类常见技能 / 状态描述句式。每条模板都给出英文示例、中文产出和关键改写说明——不是黑盒翻译，而是一套可以查、可以改的规则。</p>
+        </div>
+        <div class="template-grid" id="templateGrid"></div>
+        <div class="note-callout">
+          <b>组合方式：</b>模板可以叠加。例如“触发条件（T11）+ 固定伤害（T01）”会输出“每第3次攻击对……造成……伤害”；多个效果用“，并……”连接（T13）。没有被模板吃透的句子不会被硬译，而是在结果卡里标出未识别片段，交给人工处理。
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 词汇表 ================= -->
+    <section class="page" id="page-glossary" data-page="glossary" hidden>
+      <div class="container">
+        <div class="page-head">
+          <p class="eyebrow">GLOSSARY &amp; CONVENTIONS</p>
+          <h1>术语与表达词表</h1>
+          <p class="page-sub">引擎内置的固定译名与句式约定。术语统一是技能文本可读性的底线：同一个效果、同一种属性、同一类目标，全篇只用一个说法。</p>
+        </div>
+        <div class="glossary-toolbar">
+          <div class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input id="glossarySearch" type="search" placeholder="搜索英文或中文，例如 stun、护盾、冷却、within……" aria-label="搜索词条">
+          </div>
+          <span class="result-count" id="glossaryCount"></span>
+        </div>
+        <div class="glossary-groups" id="glossaryGroups"></div>
+        <div class="empty-state" id="glossaryEmpty" hidden>没有找到匹配的词条，换个关键词试试。</div>
+      </div>
+    </section>
+
+    <!-- ================= 关于 ================= -->
+    <section class="page" id="page-about" data-page="about" hidden>
+      <div class="container">
+        <div class="page-head">
+          <p class="eyebrow">ABOUT THE PROJECT</p>
+          <h1>关于这个项目</h1>
+          <p class="page-sub">《计算机辅助翻译》课程项目：从游戏本地化翻译中的一个具体麻烦出发，用透明、可解释的规则做一个小工具。</p>
+        </div>
+        <div class="about-layout">
+          <div class="about-main">
+            <section class="about-card">
+              <span class="about-no">01</span>
+              <h2>项目简介</h2>
+              <p><strong>译技 SkillText</strong> 是一个面向游戏本地化译者、翻译学习者和独立游戏开发者的<strong>技能 / 状态描述模板化翻译助手</strong>。输入英文技能描述，它会识别句式类型、抽取数值与目标等槽位，按中文游戏表达习惯重组语序，输出可以直接修改的中文译文草稿，并附上槽位表与“为什么这样译”的说明。</p>
+              <p>项目要解决的“小问题”很具体：在翻译 RPG / MOBA / 卡牌游戏的技能说明时，这类文本高度公式化，句子结构却和中文习惯相反；逐条手译重复、前后风格容易不统一，而普通机翻常常把术语、数值量词、代词和语序一起译歪。</p>
+            </section>
+
+            <section class="about-card">
+              <span class="about-no">02</span>
+              <h2>问题分析：技能描述到底难在哪？</h2>
+              <div class="issue-grid">
+                <div class="issue"><b>语序相反</b><p>英文 <code>Deals 150 damage to the target</code> 是“结果在前、对象在后”；中文习惯说“对目标造成 150 点伤害”。范围短语 <code>within 4 meters</code> 还要再前置到目标之前。</p></div>
+                <div class="issue"><b>公式化重复</b><p>成百上千条技能都由“造成伤害 / 施加控制 / 治疗 / 护盾 / 增益减益 / 位移 / 触发”等少数句式排列组合而成，人工逐条翻译耗时，且同类技能容易译法不一。</p></div>
+                <div class="issue"><b>术语与格式细节</b><p><code>attack damage</code> 是“攻击力”不是“攻击伤害”；固定伤害要补量词“点”，百分比伤害要改成“相当于……120%”；<code>it / them</code> 要译成“其”而不是“它”。</p></div>
+                <div class="issue"><b>普通机翻不守规矩</b><p>通用机器翻译不知道你的术语表，不会保留占位符与数值结构，也无法说明为什么这样译；对游戏里高度程式化的句式，它给出的结果不稳定、难批量校改。</p></div>
+              </div>
+            </section>
+
+            <section class="about-card">
+              <span class="about-no">03</span>
+              <h2>解决思路：把句子拆成“触发 + 事件 + 槽位”</h2>
+              <p>技能描述虽然是自然语言，但封闭、可枚举。项目借鉴<strong>基于规则的机器翻译（RBMT）</strong>与<strong>受控语言</strong>的思路，不训练模型，而是把常见表达显式写成规则：</p>
+              <div class="engine-flow">
+                <div><span>1</span><b>识别前缀与触发条件</b><p><code>Passive:</code>、<code>Every third attack</code>、<code>Attacks have a 25% chance to</code>、<code>On hit</code> 等 → 提到句首，译成“被动：”“每第3次攻击”“攻击有25%的几率”。</p></div>
+                <div><span>2</span><b>逐事件抽取槽位</b><p>从左到右匹配伤害、控制、治疗、护盾、属性增减、冷却缩减、持续伤害、位移、击退等事件，同时抽出数值、伤害类型、目标、范围、持续时间。</p></div>
+                <div><span>3</span><b>查术语表做词汇转换</b><p><code>attack damage → 攻击力</code>、<code>stun → 眩晕</code>、<code>within 5 meters → 5米内</code>、<code>it / them → 其</code>，保证同类词全篇统一。</p></div>
+                <div><span>4</span><b>按中文句式重组</b><p>伤害：<code>对＋目标＋造成＋伤害</code>；状态：<code>使＋目标＋效果＋时长</code>；多个效果用“，并……”连接；范围与时长按中文习惯前置或后置。</p></div>
+                <div><span>5</span><b>输出草稿 + 说明 + 人工修订</b><p>每条结果都附模板编号、槽位表、语序调整说明和覆盖度；未覆盖的片段明确标出，草稿可编辑，可复制或导出 CSV。</p></div>
+              </div>
+            </section>
+
+            <section class="about-card">
+              <span class="about-no">04</span>
+              <h2>为什么是“辅助翻译”而不是“替代译者”？</h2>
+              <ul class="tick-list">
+                <li><strong>只做能确定的改写。</strong>规则只处理能明确判断的句式；遇到没覆盖的复杂句，它不会编造译文，而是标出“未识别片段”，把判断权交还译者。</li>
+                <li><strong>每个决定都能解释。</strong>结果卡里的“语序与术语说明”写明为什么把 <code>Deals … to …</code> 改成“对……造成……”，为什么加“点”、为什么用“其”、为什么“缩减冷却时间”用“缩短”。这对翻译教学尤其重要。</li>
+                <li><strong>词表和规则可扩展。</strong>术语表、模板与匹配规则都在源码里显式列出，改一个译名或加一类句式，不需要重新训练模型。</li>
+                <li><strong>人工修订被保留。</strong>译文草稿默认可直接编辑，复制与导出使用修改后的版本，并保留模板与覆盖度信息，方便审校。</li>
+              </ul>
+            </section>
+
+            <section class="about-card">
+              <span class="about-no">05</span>
+              <h2>运行说明与部署</h2>
+              <p><strong>在线访问：</strong><a id="aboutSiteUrl" href="#" target="_blank" rel="noopener">加载中…</a></p>
+              <p><strong>本地运行：</strong>项目是纯静态网页，没有后端、没有构建步骤。下载整个 <code>skilltext-studio</code> 文件夹后，直接双击打开 <code>index.html</code> 即可使用；也可以在该目录运行 <code>python -m http.server 8080</code>，再访问 <code>http://localhost:8080</code>。</p>
+              <p><strong>部署到 GitHub Pages：</strong>新建仓库 → 把本文件夹内的全部文件上传到仓库根目录 → 仓库 <code>Settings → Pages</code> → Source 选择 <code>Deploy from a branch</code>、分支选 <code>main</code>、目录选 <code>/ (root)</code> → 保存后等待一分钟，即可获得公开网址。</p>
+              <pre class="tree">skilltext-studio/
+├── index.html          # 页面结构：工作台 / 模板库 / 词汇表 / 关于
+├── assets/
+│   └── style.css       # 全部样式与响应式布局
+├── data.js             # 术语词表、模板说明、示例句
+├── engine.js           # 模板化翻译引擎（规则 + 词表）
+├── app.js              # 界面交互：渲染、编辑、复制、导出
+├── screenshots/        # 项目截图（README 展示用）
+├── README.md           # 项目说明、运行与部署指南
+├── LICENSE             # MIT 许可证
+└── .gitignore</pre>
+            </section>
+
+            <section class="about-card">
+              <span class="about-no">06</span>
+              <h2>局限与改进方向</h2>
+              <ul class="tick-list">
+                <li><strong>覆盖范围有限：</strong>目前聚焦常见战斗技能与状态描述，偏叙事、诗歌化、带复杂条件从句的技能文本（如 “If the target is below 30% health…”）不在覆盖范围内，会提示人工处理。</li>
+                <li><strong>不是通用翻译器：</strong>它不翻译剧情、UI 风格文本或文化梗——那些恰恰需要译者的创译判断，规则引擎不擅长也不应该假装擅长。</li>
+                <li><strong>可扩展方向：</strong>继续补充条件从句、引导类（channel）技能、装备词条与成就描述模板；允许用户导入自定义术语表；把每条草稿与翻译记忆库做匹配，形成“模板初译 + 记忆库复用 + 人工润色”的小型 CAT 流程。</li>
+              </ul>
+            </section>
+
+            <section class="about-card">
+              <span class="about-no">07</span>
+              <h2>数据与版权说明</h2>
+              <p>页面中的全部英文例句均为本项目<strong>自拟的通用 RPG / MOBA 风格文本</strong>，不取自任何具体游戏的技能文本；术语译名沿用中文游戏社区常见的表达习惯，仅用于翻译方法演示，不代表任何游戏的官方译法。项目没有使用第三方库、在线字体或外部接口，可离线运行。</p>
+            </section>
+          </div>
+
+          <aside class="about-side">
+            <div class="side-card">
+              <h3>一句话介绍</h3>
+              <p>把“结果前置”的英文技能描述，按中文玩家习惯重组成可直接修改的译文草稿，并把语序和术语决策讲清楚。</p>
+            </div>
+            <div class="side-card">
+              <h3>项目数据</h3>
+              <ul class="fact-list">
+                <li><span>句式模板</span><b id="statTemplates">13</b></li>
+                <li><span>固定译名</span><b id="statTerms">80</b></li>
+                <li><span>内置示例</span><b id="statExamples">18</b></li>
+                <li><span>外部依赖</span><b>0</b></li>
+              </ul>
+            </div>
+            <div class="side-card">
+              <h3>适合谁用</h3>
+              <p>游戏本地化入门译者、翻译专业学生、独立游戏开发者，以及想把技能文本译法统一起来的本地化小团队。</p>
+            </div>
+            <div class="side-card accent-card">
+              <h3>使用建议</h3>
+              <p>把草稿当“起点”而不是“答案”：先看覆盖度与未识别片段，再按项目风格调整用词和节奏，最后用 CSV 导出留档。</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark small" aria-hidden="true">译</span>
+        <div><strong>译技 SkillText</strong><small>游戏技能描述模板化翻译助手</small></div>
+      </div>
+      <p class="footer-note">《计算机辅助翻译》课程项目 · 纯前端静态网页 · 例句均为自拟通用 RPG 文本，仅用于翻译方法演示。</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
